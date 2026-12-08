@@ -1,6 +1,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+const authRouter = require('./routes/authRoutes');
 
 const app = express();
 
@@ -14,5 +15,7 @@ app.use(cookieParser());
 app.get('/', (request, response) => {
   response.json({ message: 'TaskFlow API is running.' });
 });
+
+app.use('/auth', authRouter);
 
 module.exports = { app };
