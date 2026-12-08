@@ -1,42 +1,35 @@
 const jwt = require('jsonwebtoken');
 
 const verifyToken = (req, res, next) => {
-    const token = req.cookies.jwt;
+    const token = req.cookies && req.cookies.jwt;
 
-    if (!token){
+    if (!token) {
         return res.status(401).json({
-            message: "Authentication required: No token provided"
+            message: 'Authentication required: No token provided.',
         });
     }
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = {
-            id: decoded.id,
-            role: decoded.role
-        }
-
+        req.user = { id: decoded.id, role: decoded.role };
         next();
-
-    } catch (error){
+    } catch (error) {
         return res.status(401).json({
-            message: "Invalid or expired token"
+            message: 'Invalid or expired token.',
         });
     }
+};
 
-}
-
-const verifyAdmin = (req, res, next) =>{
-    verifyToken(req, res, ()=>{
-        if (req.user.role != 'admin'){
+const verifyAdmin = (req, res, next) => {
+    verifyToken(req, res, () => {
+        if (req.user.role !== 'admin') {
             return res.status(403).json({
-                message: "Access denied: admin only"
+                message: 'Access denied: admin only.',
             });
         }
+        next();
     });
-
-    next();
-}
+};
 
 module.exports = {
     verifyToken,

@@ -2,6 +2,8 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const authRouter = require('./routes/authRoutes');
+const projectRouter = require('./routes/projectRoutes');
+const taskRouter = require('./routes/taskRoutes');
 
 const app = express();
 
@@ -17,5 +19,7 @@ app.get('/', (request, response) => {
 });
 
 app.use('/auth', authRouter);
+app.use('/projects', projectRouter);
+app.use('/tasks', taskRouter);
 
 module.exports = { app };

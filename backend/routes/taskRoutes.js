@@ -1,0 +1,18 @@
+const express = require('express');
+const {
+  retrieveAllTasks,
+  createTask,
+  updateTaskById,
+  deleteTaskById,
+} = require('../controllers/taskController');
+const { verifyToken } = require('../middlewares/authMiddlewares');
+
+const taskRouter = express.Router();
+
+taskRouter.use(verifyToken);
+taskRouter.get('/', retrieveAllTasks);
+taskRouter.post('/', createTask);
+taskRouter.put('/:id', updateTaskById);
+taskRouter.delete('/:id', deleteTaskById);
+
+module.exports = taskRouter;
