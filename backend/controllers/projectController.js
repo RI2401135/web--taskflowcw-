@@ -18,9 +18,10 @@ const retrieveAllProjects = async (req, res) => {
 };
 
 const createProject = async (req, res) => {
-  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-  const description = typeof req.body?.description === 'string'
-    ? req.body.description.trim()
+  const body = req.body || {};
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const description = typeof body.description === 'string'
+    ? body.description.trim()
     : null;
 
   if (!name) {

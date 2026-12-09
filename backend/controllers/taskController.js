@@ -21,13 +21,14 @@ const retrieveAllTasks = async (req, res) => {
 };
 
 const createTask = async (req, res) => {
-  const projectId = Number(req.body?.projectId);
-  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
-  const description = typeof req.body?.description === 'string'
-    ? req.body.description.trim()
+  const body = req.body || {};
+  const projectId = Number(body.projectId);
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const description = typeof body.description === 'string'
+    ? body.description.trim()
     : null;
-  const priority = req.body?.priority || 'medium';
-  const dueDate = req.body?.dueDate || null;
+  const priority = body.priority || 'medium';
+  const dueDate = body.dueDate || null;
 
   if (!Number.isSafeInteger(projectId) || projectId <= 0) {
     return res.status(400).json({ message: 'A valid projectId is required.' });
@@ -37,18 +38,12 @@ const createTask = async (req, res) => {
     return res.status(400).json({ message: 'Task title is required and must be 200 characters or fewer.' });
   }
 
-  if (!['low', 'medium', 'high'].includes(priority)) {
+  if (priority !== 'low' && priority !== 'medium' && priority !== 'high') {
     return res.status(400).json({ message: 'Priority must be low, medium, or high.' });
   }
 
-  if (dueDate !== null) {
-    const parsedDate = new Date(`${dueDate}T00:00:00Z`);
-    if (typeof dueDate !== 'string'
-      || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)
-      || Number.isNaN(parsedDate.getTime())
-      || parsedDate.toISOString().slice(0, 10) !== dueDate) {
-      return res.status(400).json({ message: 'Due date must be a valid date in YYYY-MM-DD format.' });
-    }
+  if (dueDate !== null && (typeof dueDate !== 'string' || dueDate.length !== 10)) {
+    return res.status(400).json({ message: 'Due date must use YYYY-MM-DD format.' });
   }
 
   try {
@@ -86,14 +81,15 @@ const createTask = async (req, res) => {
 };
 
 const updateTaskById = async (req, res) => {
+  const body = req.body || {};
   const taskId = Number(req.params.id);
-  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
-  const description = typeof req.body?.description === 'string'
-    ? req.body.description.trim()
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const description = typeof body.description === 'string'
+    ? body.description.trim()
     : null;
-  const status = req.body?.status;
-  const priority = req.body?.priority;
-  const dueDate = req.body?.dueDate || null;
+  const status = body.status;
+  const priority = body.priority;
+  const dueDate = body.dueDate || null;
 
   if (!Number.isSafeInteger(taskId) || taskId <= 0) {
     return res.status(400).json({ message: 'Invalid task ID.' });
@@ -103,22 +99,16 @@ const updateTaskById = async (req, res) => {
     return res.status(400).json({ message: 'Task title is required and must be 200 characters or fewer.' });
   }
 
-  if (!['not_started', 'in_progress', 'completed'].includes(status)) {
+  if (status !== 'not_started' && status !== 'in_progress' && status !== 'completed') {
     return res.status(400).json({ message: 'Status must be not_started, in_progress, or completed.' });
   }
 
-  if (!['low', 'medium', 'high'].includes(priority)) {
+  if (priority !== 'low' && priority !== 'medium' && priority !== 'high') {
     return res.status(400).json({ message: 'Priority must be low, medium, or high.' });
   }
 
-  if (dueDate !== null) {
-    const parsedDate = new Date(`${dueDate}T00:00:00Z`);
-    if (typeof dueDate !== 'string'
-      || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)
-      || Number.isNaN(parsedDate.getTime())
-      || parsedDate.toISOString().slice(0, 10) !== dueDate) {
-      return res.status(400).json({ message: 'Due date must be a valid date in YYYY-MM-DD format.' });
-    }
+  if (dueDate !== null && (typeof dueDate !== 'string' || dueDate.length !== 10)) {
+    return res.status(400).json({ message: 'Due date must use YYYY-MM-DD format.' });
   }
 
   try {
