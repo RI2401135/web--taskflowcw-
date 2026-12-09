@@ -1,17 +1,47 @@
 const { db } = require('../db');
 
 const retrieveAllTasks = async (req, res) => {
+  const queryParams = req.query || {};
+  const search = typeof queryParams.search === 'string'
+    ? queryParams.search.trim()
+    : '';
+  const status = queryParams.status;
+  const priority = queryParams.priority;
+
+  if (status && status !== 'not_started' && status !== 'in_progress' && status !== 'completed') {
+    return res.status(400).json({ message: 'Status must be not_started, in_progress, or completed.' });
+  }
+
+  if (priority && priority !== 'low' && priority !== 'medium' && priority !== 'high') {
+    return res.status(400).json({ message: 'Priority must be low, medium, or high.' });
+  }
+
   try {
-    const [tasks] = await db.query(
-      `SELECT TASKS.ID, TASKS.PROJECT_ID, TASKS.TITLE, TASKS.DESCRIPTION,
+    let query = `SELECT TASKS.ID, TASKS.PROJECT_ID, TASKS.TITLE, TASKS.DESCRIPTION,
         TASKS.STATUS, TASKS.PRIORITY, TASKS.DUE_DATE, TASKS.CREATED_AT,
         TASKS.UPDATED_AT, PROJECTS.NAME AS PROJECT_NAME
        FROM TASKS
        INNER JOIN PROJECTS ON TASKS.PROJECT_ID = PROJECTS.ID
-       WHERE PROJECTS.USER_ID = ?
-       ORDER BY TASKS.CREATED_AT DESC`,
-      [req.user.id],
-    );
+       WHERE PROJECTS.USER_ID = ?`;
+    const values = [req.user.id];
+
+    if (search) {
+      query += ' AND TASKS.TITLE LIKE ?';
+      values.push(`%${search}%`);
+    }
+
+    if (status) {
+      query += ' AND TASKS.STATUS = ?';
+      values.push(status);
+    }
+
+    if (priority) {
+      query += ' AND TASKS.PRIORITY = ?';
+      values.push(priority);
+    }
+
+    query += ' ORDER BY TASKS.CREATED_AT DESC';
+    const [tasks] = await db.query(query, values);
 
     return res.status(200).json({ results: tasks.length, data: tasks });
   } catch (error) {
