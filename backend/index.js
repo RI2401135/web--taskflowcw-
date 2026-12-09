@@ -4,6 +4,7 @@ const cors = require('cors');
 const authRouter = require('./routes/authRoutes');
 const projectRouter = require('./routes/projectRoutes');
 const taskRouter = require('./routes/taskRoutes');
+const userRouter = require('./routes/userRoutes');
 
 const app = express();
 
@@ -21,5 +22,6 @@ app.get('/', (request, response) => {
 app.use('/auth', authRouter);
 app.use('/projects', projectRouter);
 app.use('/tasks', taskRouter);
+app.use('/users', userRouter);
 
 module.exports = { app };
