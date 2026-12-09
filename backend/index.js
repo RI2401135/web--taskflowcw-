@@ -6,6 +6,7 @@ const projectRouter = require('./routes/projectRoutes');
 const taskRouter = require('./routes/taskRoutes');
 const userRouter = require('./routes/userRoutes');
 const adminRouter = require('./routes/adminRoutes');
+const focusRouter = require('./routes/focusRoutes');
 
 const app = express();
 
@@ -25,5 +26,6 @@ app.use('/projects', projectRouter);
 app.use('/tasks', taskRouter);
 app.use('/users', userRouter);
 app.use('/admin', adminRouter);
+app.use('/focus', focusRouter);
 
 module.exports = { app };
