@@ -316,6 +316,26 @@ footer {
     margin: 10px 0;
 }
 
+.project-card {
+    padding: 14px 0;
+    border-bottom: 1px solid #ecdde4;
+}
+
+.project-card h3 {
+    color: #5c3a4d;
+    margin-bottom: 6px;
+}
+
+.task-card {
+    padding: 14px 0;
+    border-bottom: 1px solid #ecdde4;
+}
+
+.task-card h3 {
+    color: #5c3a4d;
+    margin-bottom: 6px;
+}
+
 .page-message {
     margin-bottom: 15px;
 }

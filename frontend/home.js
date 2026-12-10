@@ -2,6 +2,11 @@ const welcomeText = document.getElementById('welcomeText');
 const profileText = document.getElementById('profileText');
 const pageMessage = document.getElementById('pageMessage');
 const logoutBtn = document.getElementById('logoutBtn');
+const projectsList = document.getElementById('projectsList');
+const projectForm = document.getElementById('projectForm');
+const taskProject = document.getElementById('taskProject');
+const tasksList = document.getElementById('tasksList');
+const taskForm = document.getElementById('taskForm');
 
 async function loadProfile() {
   try {
@@ -29,6 +34,190 @@ async function loadProfile() {
   }
 }
 
+async function loadProjects() {
+  try {
+    const response = await fetch(`${API}/projects`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+
+    if (response.status === 401) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      projectsList.textContent = data.message || 'Could not load projects.';
+      return;
+    }
+
+    projectsList.textContent = '';
+    taskProject.textContent = '';
+
+    const defaultOption = document.createElement('option');
+    defaultOption.value = '';
+    defaultOption.textContent = 'Choose a project';
+    taskProject.appendChild(defaultOption);
+
+    data.data.forEach((project) => {
+      const option = document.createElement('option');
+      option.value = project.ID;
+      option.textContent = project.NAME;
+      taskProject.appendChild(option);
+    });
+
+    if (data.data.length === 0) {
+      projectsList.textContent = 'No projects yet. Add your first project above.';
+      return;
+    }
+
+    data.data.forEach((project) => {
+      const projectCard = document.createElement('div');
+      projectCard.className = 'project-card';
+
+      const projectName = document.createElement('h3');
+      projectName.textContent = project.NAME;
+
+      const projectDescription = document.createElement('p');
+      projectDescription.textContent = project.DESCRIPTION || 'No description';
+
+      projectCard.appendChild(projectName);
+      projectCard.appendChild(projectDescription);
+      projectsList.appendChild(projectCard);
+    });
+  } catch (error) {
+    projectsList.textContent = 'Could not connect to load projects.';
+  }
+}
+
+async function loadTasks() {
+  try {
+    const response = await fetch(`${API}/tasks`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+
+    if (response.status === 401) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      tasksList.textContent = data.message || 'Could not load tasks.';
+      return;
+    }
+
+    tasksList.textContent = '';
+
+    if (data.data.length === 0) {
+      tasksList.textContent = 'No tasks yet. Add your first task above.';
+      return;
+    }
+
+    data.data.forEach((task) => {
+      const taskCard = document.createElement('div');
+      taskCard.className = 'task-card';
+
+      const taskTitle = document.createElement('h3');
+      taskTitle.textContent = task.TITLE;
+
+      const taskDescription = document.createElement('p');
+      taskDescription.textContent = task.DESCRIPTION || 'No description';
+
+      const taskDetails = document.createElement('p');
+      taskDetails.textContent = `Status: ${task.STATUS} | Priority: ${task.PRIORITY}`;
+
+      const taskDueDate = document.createElement('p');
+      taskDueDate.textContent = task.DUE_DATE
+        ? `Due: ${new Date(task.DUE_DATE).toLocaleDateString()}`
+        : 'No due date';
+
+      taskCard.appendChild(taskTitle);
+      taskCard.appendChild(taskDescription);
+      taskCard.appendChild(taskDetails);
+      taskCard.appendChild(taskDueDate);
+      tasksList.appendChild(taskCard);
+    });
+  } catch (error) {
+    tasksList.textContent = 'Could not connect to load tasks.';
+  }
+}
+
+taskForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const projectId = document.getElementById('taskProject').value;
+  const title = document.getElementById('taskTitle').value.trim();
+  const description = document.getElementById('taskDescription').value.trim();
+  const priority = document.getElementById('taskPriority').value;
+  const dueDate = document.getElementById('taskDueDate').value || null;
+
+  try {
+    const response = await fetch(`${API}/tasks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ projectId, title, description, priority, dueDate }),
+    });
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    if (!response.ok) {
+      pageMessage.textContent = data.message || 'Could not create the task.';
+      return;
+    }
+
+    pageMessage.textContent = data.message;
+    taskForm.reset();
+    loadTasks();
+  } catch (error) {
+    pageMessage.textContent = 'Could not connect to create the task.';
+  }
+});
+
+projectForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const name = document.getElementById('projectName').value.trim();
+  const description = document.getElementById('projectDescription').value.trim();
+
+  try {
+    const response = await fetch(`${API}/projects`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ name, description }),
+    });
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    if (!response.ok) {
+      pageMessage.textContent = data.message || 'Could not create the project.';
+      return;
+    }
+
+    pageMessage.textContent = data.message;
+    projectForm.reset();
+    loadProjects();
+  } catch (error) {
+    pageMessage.textContent = 'Could not connect to create the project.';
+  }
+});
+
 logoutBtn.addEventListener('click', async () => {
   try {
     await fetch(`${API}/auth/logout`, {
@@ -43,3 +232,5 @@ logoutBtn.addEventListener('click', async () => {
 });
 
 loadProfile();
+loadProjects();
+loadTasks();
