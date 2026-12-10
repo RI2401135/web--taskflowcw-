@@ -8,8 +8,8 @@
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f5f7fa;
-    color: #333;
+    background-color: #fff7fa;
+    color: #3d2c38;
 }
 
 /* Navigation */
@@ -18,12 +18,12 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 20px 8%;
-    background-color: #16324f;
+    background-color: #5c3a4d;
     color: white;
 }
 
 .navbar h2 span {
-    color: #f4a261;
+    color: #e9a6c1;
 }
 
 .navbar a {
@@ -33,12 +33,12 @@ body {
 }
 
 .navbar a:hover {
-    color: #f4a261;
+    color: #e9a6c1;
 }
 
 /* Hero Section */
 .hero {
-    background: linear-gradient(135deg, #16324f, #457b9d);
+    background: linear-gradient(135deg, #5c3a4d, #a56b8a);
     color: white;
     text-align: center;
     padding: 90px 20px;
@@ -56,8 +56,8 @@ body {
 
 .hero-btn {
     display: inline-block;
-    background-color: #f4a261;
-    color: #16324f;
+    background-color: #f2c6d4;
+    color: #4d3341;
     padding: 12px 25px;
     border-radius: 5px;
     text-decoration: none;
@@ -65,17 +65,17 @@ body {
 }
 
 .hero-btn:hover {
-    background-color: #e9b27f;
+    background-color: #e8b2c7;
 }
 
 /* Trips Section */
-.trips-section {
+.content-section {
     padding: 60px 8%;
     text-align: center;
 }
 
-.trips-section h2 {
-    color: #16324f;
+.content-section h2 {
+    color: #5c3a4d;
     font-size: 28px;
     margin-bottom: 12px;
 }
@@ -87,7 +87,7 @@ body {
 
 /* Button */
 button {
-    background-color: #16324f;
+    background-color: #a56b8a;
     color: white;
     padding: 13px 25px;
     border: none;
@@ -97,7 +97,7 @@ button {
 }
 
 button:hover {
-    background-color: #457b9d;
+    background-color: #8f5978;
 }
 
 /* Trips Container */
@@ -123,15 +123,10 @@ button:hover {
     border-radius: 10px;
     border: 1px solid #e5e5e5;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s;
-}
-
-.trip-card:hover {
-    transform: translateY(-5px);
 }
 
 .trip-card h3 {
-    color: #16324f;
+    color: #5c3a4d;
     font-size: 22px;
     margin-bottom: 15px;
 }
@@ -142,7 +137,7 @@ button:hover {
 }
 
 .trip-card .price {
-    color: #e76f51;
+    color: #a84d78;
     font-size: 22px;
     font-weight: bold;
     margin-top: 20px;
@@ -157,7 +152,7 @@ button:hover {
 
 /* Footer */
 footer {
-    background-color: #16324f;
+    background-color: #5c3a4d;
     color: white;
     text-align: center;
     padding: 20px;
@@ -175,7 +170,7 @@ footer {
         padding: 20px 5%;
     }
 
-    .trips-section {
+    .content-section {
         padding: 40px 5%;
     }
 }
@@ -200,7 +195,7 @@ footer {
 }
 
 .form-card h2 {
-    color: #16324f;
+    color: #5c3a4d;
     margin-bottom: 20px;
     text-align: center;
 }
@@ -226,7 +221,7 @@ footer {
 
 .input-group input:focus {
     outline: none;
-    border-color: #457b9d;
+    border-color: #a56b8a;
 }
 
 .input-group .error {
@@ -248,7 +243,7 @@ footer {
 }
 
 .switch a {
-    color: #457b9d;
+    color: #8f5978;
     font-weight: bold;
 }
 
@@ -263,4 +258,74 @@ footer {
 
 .home-card button {
     margin: 8px 4px 0;
+}
+
+/* TaskFlow dashboard */
+.dashboard-page {
+    min-height: 100vh;
+}
+
+.dashboard-container {
+    width: 84%;
+    max-width: 1000px;
+    margin: 35px auto;
+}
+
+.dashboard-header {
+    margin-bottom: 25px;
+}
+
+.dashboard-header h1,
+.dashboard-section h2 {
+    color: #5c3a4d;
+    margin-bottom: 10px;
+}
+
+.dashboard-section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 22px;
+    border: 1px solid #ecdde4;
+    border-radius: 10px;
+}
+
+.dashboard-section label {
+    display: block;
+    margin: 12px 0 6px;
+    color: #5c3a4d;
+    font-weight: bold;
+}
+
+.dashboard-section input,
+.dashboard-section select {
+    width: 100%;
+    max-width: 500px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border: 1px solid #d8c4ce;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.dashboard-section button {
+    display: block;
+    margin: 10px 0 20px;
+}
+
+.dashboard-section p {
+    margin: 10px 0;
+}
+
+.page-message {
+    margin-bottom: 15px;
+}
+
+@media (max-width: 600px) {
+    .dashboard-container {
+        width: 92%;
+    }
+
+    .dashboard-section {
+        padding: 18px;
+    }
 }

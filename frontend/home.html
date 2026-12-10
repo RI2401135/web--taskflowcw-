@@ -1,56 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Home</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow | Dashboard</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="container">
-  <div class="form-card home-card">
-    <h2 id="welcomeText">Loading...</h2>
-    <p id="roleText" class="section-description"></p>
 
-    <button onclick="window.location.href='index.html#trips'">Browse Trips</button>
-    <button id="logoutBtn" style="display:none">Logout</button>
-  </div>
-</div>
+<body class="dashboard-page">
+  <nav class="navbar">
+    <h2>Task<span>Flow</span></h2>
+    <button id="logoutBtn" type="button">Log Out</button>
+  </nav>
 
-<script src="config.js"></script>
-<script>
-  const welcomeText = document.getElementById("welcomeText");
-  const roleText = document.getElementById("roleText");
-  const logoutBtn = document.getElementById("logoutBtn");
+  <main class="dashboard-container">
+    <header class="dashboard-header">
+      <h1 id="welcomeText">My Dashboard</h1>
+      <p id="profileText">Your projects and tasks in one place.</p>
+    </header>
 
-  async function loadUser() {
-    try {
-      const res = await fetch(`${API}/auth/me`, {
-        method: "GET",
-        credentials: "include" // send cookie
-      });
+    <p id="pageMessage" class="page-message" aria-live="polite"></p>
 
-      if (res.status === 401) {
-        window.location.href = "login.html"; // not logged in
-        return;
-      }
+    <section class="dashboard-section">
+      <h2>My Projects</h2>
+      <form id="projectForm">
+        <label for="projectName">New project name</label>
+        <input id="projectName" type="text" maxlength="150" required>
+        <label for="projectDescription">Description</label>
+        <input id="projectDescription" type="text">
+        <button type="submit">Add Project</button>
+      </form>
+      <div id="projectsList">
+        <p>Your projects will appear here.</p>
+      </div>
+    </section>
 
-      const data = await res.json();
-      console.log(data);
-      welcomeText.textContent = "Welcome " + data.user.USERNAME;
-      roleText.textContent = data.user.EMAIL + " (" + data.user.ROLE + ")";
-      logoutBtn.style.display = "inline-block";
-    } catch (err) {
-      welcomeText.textContent = "Cannot connect to server";
-    }
-  }
+    <section class="dashboard-section">
+      <h2>My Tasks</h2>
+      <form id="taskForm">
+        <label for="taskProject">Project</label>
+        <select id="taskProject" required>
+          <option value="">Choose a project</option>
+        </select>
+        <label for="taskTitle">Task title</label>
+        <input id="taskTitle" type="text" maxlength="200" required>
+        <label for="taskDescription">Description</label>
+        <input id="taskDescription" type="text">
+        <label for="taskPriority">Priority</label>
+        <select id="taskPriority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+        <label for="taskDueDate">Due date</label>
+        <input id="taskDueDate" type="date">
+        <button type="submit">Add Task</button>
+      </form>
+      <div id="tasksList">
+        <p>Your tasks will appear here.</p>
+      </div>
+    </section>
 
-  logoutBtn.addEventListener("click", async () => {
-    await fetch(`${API}/auth/logout`, { method: "POST", credentials: "include" });
-    window.location.href = "login.html";
-  });
+    <section class="dashboard-section">
+      <h2>Today’s Focus</h2>
+      <label for="focusDate">Choose a date</label>
+      <input id="focusDate" type="date">
+      <div id="focusList">
+        <p>Your focus tasks will appear here.</p>
+      </div>
+    </section>
+  </main>
 
-  loadUser();
-</script>
+  <footer>
+    <p>TaskFlow coursework project</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="home.js"></script>
 </body>
+
 </html>
