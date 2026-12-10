@@ -336,6 +336,10 @@ footer {
     margin-bottom: 6px;
 }
 
+.task-card button {
+    margin: 10px 0;
+}
+
 .page-message {
     margin-bottom: 15px;
 }

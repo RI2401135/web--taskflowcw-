@@ -136,10 +136,40 @@ async function loadTasks() {
         ? `Due: ${new Date(task.DUE_DATE).toLocaleDateString()}`
         : 'No due date';
 
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.textContent = 'Delete Task';
+      deleteButton.addEventListener('click', async () => {
+        try {
+          const deleteResponse = await fetch(`${API}/tasks/${task.ID}`, {
+            method: 'DELETE',
+            credentials: 'include',
+          });
+
+          const deleteData = await deleteResponse.json();
+
+          if (deleteResponse.status === 401) {
+            window.location.href = 'login.html';
+            return;
+          }
+
+          if (!deleteResponse.ok) {
+            pageMessage.textContent = deleteData.message || 'Could not delete the task.';
+            return;
+          }
+
+          pageMessage.textContent = deleteData.message;
+          loadTasks();
+        } catch (error) {
+          pageMessage.textContent = 'Could not connect to delete the task.';
+        }
+      });
+
       taskCard.appendChild(taskTitle);
       taskCard.appendChild(taskDescription);
       taskCard.appendChild(taskDetails);
       taskCard.appendChild(taskDueDate);
+      taskCard.appendChild(deleteButton);
       tasksList.appendChild(taskCard);
     });
   } catch (error) {
