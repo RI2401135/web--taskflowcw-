@@ -7,6 +7,18 @@ const projectForm = document.getElementById('projectForm');
 const taskProject = document.getElementById('taskProject');
 const tasksList = document.getElementById('tasksList');
 const taskForm = document.getElementById('taskForm');
+const focusDate = document.getElementById('focusDate');
+const focusForm = document.getElementById('focusForm');
+const focusTask = document.getElementById('focusTask');
+const focusList = document.getElementById('focusList');
+
+function getTodayDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 async function loadProfile() {
   try {
@@ -112,13 +124,25 @@ async function loadTasks() {
     }
 
     tasksList.textContent = '';
+    focusTask.textContent = '';
+
+    const defaultFocusOption = document.createElement('option');
+    defaultFocusOption.value = '';
+    defaultFocusOption.textContent = 'Choose a task';
+    focusTask.appendChild(defaultFocusOption);
 
     if (data.data.length === 0) {
       tasksList.textContent = 'No tasks yet. Add your first task above.';
+      focusList.textContent = 'Add a task before choosing Today’s Focus.';
       return;
     }
 
     data.data.forEach((task) => {
+      const focusOption = document.createElement('option');
+      focusOption.value = task.ID;
+      focusOption.textContent = task.TITLE;
+      focusTask.appendChild(focusOption);
+
       const taskCard = document.createElement('div');
       taskCard.className = 'task-card';
 
@@ -176,6 +200,119 @@ async function loadTasks() {
     tasksList.textContent = 'Could not connect to load tasks.';
   }
 }
+
+async function loadFocusTasks() {
+  const selectedDate = focusDate.value;
+
+  if (!selectedDate) {
+    focusList.textContent = 'Choose a date to see focus tasks.';
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API}/focus?date=${encodeURIComponent(selectedDate)}`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+
+    if (response.status === 401) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      focusList.textContent = data.message || 'Could not load focus tasks.';
+      return;
+    }
+
+    focusList.textContent = '';
+
+    if (data.data.length === 0) {
+      focusList.textContent = 'No focus tasks for this date yet.';
+      return;
+    }
+
+    data.data.forEach((task) => {
+      const focusCard = document.createElement('div');
+      focusCard.className = 'task-card';
+
+      const title = document.createElement('h3');
+      title.textContent = task.TITLE;
+
+      const details = document.createElement('p');
+      details.textContent = `${task.PROJECT_NAME} | Status: ${task.STATUS} | Priority: ${task.PRIORITY}`;
+
+      const removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.textContent = 'Remove from Focus';
+      removeButton.addEventListener('click', async () => {
+        try {
+          const removeResponse = await fetch(
+            `${API}/focus/${task.ID}?date=${encodeURIComponent(selectedDate)}`,
+            { method: 'DELETE', credentials: 'include' },
+          );
+          const removeData = await removeResponse.json();
+
+          if (removeResponse.status === 401) {
+            window.location.href = 'login.html';
+            return;
+          }
+
+          if (!removeResponse.ok) {
+            pageMessage.textContent = removeData.message || 'Could not remove the focus task.';
+            return;
+          }
+
+          pageMessage.textContent = removeData.message;
+          loadFocusTasks();
+        } catch (error) {
+          pageMessage.textContent = 'Could not connect to remove the focus task.';
+        }
+      });
+
+      focusCard.appendChild(title);
+      focusCard.appendChild(details);
+      focusCard.appendChild(removeButton);
+      focusList.appendChild(focusCard);
+    });
+  } catch (error) {
+    focusList.textContent = 'Could not connect to load focus tasks.';
+  }
+}
+
+focusDate.addEventListener('change', loadFocusTasks);
+
+focusForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  try {
+    const response = await fetch(`${API}/focus`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ taskId: focusTask.value, focusDate: focusDate.value }),
+    });
+    const data = await response.json();
+
+    if (response.status === 401) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    if (!response.ok) {
+      pageMessage.textContent = data.message || 'Could not add the task to focus.';
+      return;
+    }
+
+    pageMessage.textContent = data.message;
+    focusForm.reset();
+    loadFocusTasks();
+  } catch (error) {
+    pageMessage.textContent = 'Could not connect to add the task to focus.';
+  }
+});
 
 taskForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -264,3 +401,5 @@ logoutBtn.addEventListener('click', async () => {
 loadProfile();
 loadProjects();
 loadTasks();
+focusDate.value = getTodayDate();
+loadFocusTasks();

@@ -66,6 +66,13 @@
       <h2>Today’s Focus</h2>
       <label for="focusDate">Choose a date</label>
       <input id="focusDate" type="date">
+      <form id="focusForm">
+        <label for="focusTask">Choose a task</label>
+        <select id="focusTask" required>
+          <option value="">Choose a task</option>
+        </select>
+        <button type="submit">Add to Focus</button>
+      </form>
       <div id="focusList">
         <p>Your focus tasks will appear here.</p>
       </div>
