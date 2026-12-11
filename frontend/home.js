@@ -11,6 +11,7 @@ const focusDate = document.getElementById('focusDate');
 const focusForm = document.getElementById('focusForm');
 const focusTask = document.getElementById('focusTask');
 const focusList = document.getElementById('focusList');
+const overdueWarning = document.getElementById('overdueWarning');
 
 function getTodayDate() {
   const today = new Date();
@@ -18,6 +19,46 @@ function getTodayDate() {
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+function getLocalDateString(dateValue) {
+  const date = new Date(dateValue);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function showOverdueTasks(tasks) {
+  const today = getTodayDate();
+  const overdueTasks = tasks.filter((task) => (
+    task.DUE_DATE
+    && task.STATUS !== 'completed'
+    && getLocalDateString(task.DUE_DATE) < today
+  ));
+
+  overdueWarning.textContent = '';
+
+  if (overdueTasks.length === 0) {
+    overdueWarning.hidden = true;
+    return;
+  }
+
+  overdueWarning.hidden = false;
+
+  const heading = document.createElement('strong');
+  heading.textContent = overdueTasks.length === 1
+    ? 'You have 1 overdue task:'
+    : `You have ${overdueTasks.length} overdue tasks:`;
+  overdueWarning.appendChild(heading);
+
+  const taskNames = document.createElement('ul');
+  overdueTasks.forEach((task) => {
+    const item = document.createElement('li');
+    item.textContent = task.TITLE;
+    taskNames.appendChild(item);
+  });
+  overdueWarning.appendChild(taskNames);
 }
 
 async function loadProfile() {
@@ -123,6 +164,7 @@ async function loadTasks() {
       return;
     }
 
+    showOverdueTasks(data.data);
     tasksList.textContent = '';
     focusTask.textContent = '';
 

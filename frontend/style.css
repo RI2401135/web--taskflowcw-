@@ -344,6 +344,24 @@ footer {
     margin-bottom: 15px;
 }
 
+.overdue-warning {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    color: #7b3049;
+    background: #fbe8ee;
+    border: 1px solid #d99ab2;
+    border-radius: 8px;
+}
+
+.overdue-warning ul {
+    margin: 8px 0 0;
+    padding-left: 22px;
+}
+
+.overdue-warning[hidden] {
+    display: none;
+}
+
 @media (max-width: 600px) {
     .dashboard-container {
         width: 92%;
