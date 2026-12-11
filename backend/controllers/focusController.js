@@ -35,8 +35,6 @@ const addTaskToFocus = async (req, res) => {
     if (error.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ message: 'This task is already in focus for that date.' });
     }
-
-    console.error('Could not add task to focus:', error.message);
     return res.status(500).json({ message: 'Could not add task to focus.' });
   }
 };
@@ -57,14 +55,12 @@ const retrieveFocusTasks = async (req, res) => {
        FROM DAILY_FOCUS
        INNER JOIN TASKS ON DAILY_FOCUS.TASK_ID = TASKS.ID
        INNER JOIN PROJECTS ON TASKS.PROJECT_ID = PROJECTS.ID
-       WHERE DAILY_FOCUS.USER_ID = ? AND DAILY_FOCUS.FOCUS_DATE = ?
-       ORDER BY TASKS.PRIORITY DESC, TASKS.CREATED_AT DESC`,
+       WHERE DAILY_FOCUS.USER_ID = ? AND DAILY_FOCUS.FOCUS_DATE = ?`,
       [req.user.id, focusDate],
     );
 
     return res.status(200).json({ results: tasks.length, data: tasks });
   } catch (error) {
-    console.error('Could not retrieve focus tasks:', error.message);
     return res.status(500).json({ message: 'Could not retrieve focus tasks.' });
   }
 };
@@ -94,7 +90,6 @@ const removeTaskFromFocus = async (req, res) => {
 
     return res.status(200).json({ message: 'Task removed from Today’s Focus.' });
   } catch (error) {
-    console.error('Could not remove task from focus:', error.message);
     return res.status(500).json({ message: 'Could not remove task from focus.' });
   }
 };

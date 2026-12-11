@@ -40,12 +40,10 @@ const retrieveAllTasks = async (req, res) => {
       values.push(priority);
     }
 
-    query += ' ORDER BY TASKS.CREATED_AT DESC';
     const [tasks] = await db.query(query, values);
 
     return res.status(200).json({ results: tasks.length, data: tasks });
   } catch (error) {
-    console.error('Could not retrieve tasks:', error.message);
     return res.status(500).json({ message: 'Could not retrieve tasks.' });
   }
 };
@@ -105,7 +103,6 @@ const createTask = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Could not create task:', error.message);
     return res.status(500).json({ message: 'Could not create task.' });
   }
 };
@@ -162,7 +159,6 @@ const updateTaskById = async (req, res) => {
 
     return res.status(200).json({ message: 'Task updated successfully.' });
   } catch (error) {
-    console.error('Could not update task:', error.message);
     return res.status(500).json({ message: 'Could not update task.' });
   }
 };
@@ -186,10 +182,10 @@ const deleteTaskById = async (req, res) => {
       return res.status(404).json({ message: 'Task not found.' });
     }
 
+    await db.query('DELETE FROM DAILY_FOCUS WHERE TASK_ID = ?', [taskId]);
     await db.query('DELETE FROM TASKS WHERE ID = ?', [taskId]);
     return res.status(200).json({ message: 'Task deleted successfully.' });
   } catch (error) {
-    console.error('Could not delete task:', error.message);
     return res.status(500).json({ message: 'Could not delete task.' });
   }
 };

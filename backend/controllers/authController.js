@@ -15,10 +15,6 @@ const cookieOptions = {
   maxAge: 60 * 60 * 1000,
 };
 
-function logAuthEvent(event, req) {
-  console.info(`[auth] ${new Date().toISOString()} ${event} ip=${req.ip}`);
-}
-
 const registerUser = async (req, res) => {
   const { username, email, password } = req.body || {};
   const cleanUsername = sanitizeInput(username);
@@ -57,7 +53,6 @@ const registerUser = async (req, res) => {
     const token = signToken(result.insertId, 'user');
 
     res.cookie('jwt', token, cookieOptions);
-    logAuthEvent('signup_success', req);
 
     return res.status(201).json({
       message: 'Account created successfully.',
@@ -70,12 +65,8 @@ const registerUser = async (req, res) => {
     });
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
-      logAuthEvent('signup_duplicate_email', req);
       return res.status(409).json({ message: 'An account with this email already exists.' });
     }
-
-    console.error('Signup failed:', error.message);
-    logAuthEvent('signup_error', req);
     return res.status(500).json({ message: 'Could not create the account.' });
   }
 };
@@ -85,7 +76,6 @@ const loginUser = async (req, res) => {
   const cleanEmail = sanitizeInput(email);
 
   if (typeof password !== 'string' || !cleanEmail) {
-    logAuthEvent('login_invalid_input', req);
     return res.status(400).json({ message: 'Please provide both email and password.' });
   }
 
@@ -97,13 +87,11 @@ const loginUser = async (req, res) => {
     const user = users[0];
 
     if (!user || !user.IS_ACTIVE || !(await bcrypt.compare(password, user.PASSWORD))) {
-      logAuthEvent('login_failed', req);
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
     const token = signToken(user.ID, user.ROLE);
     res.cookie('jwt', token, cookieOptions);
-    logAuthEvent('login_success', req);
 
     return res.status(200).json({
       message: 'Logged in successfully.',
@@ -115,8 +103,6 @@ const loginUser = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Login failed:', error.message);
-    logAuthEvent('login_error', req);
     return res.status(500).json({ message: 'Could not log in.' });
   }
 };
@@ -127,7 +113,6 @@ const logoutUser = (req, res) => {
     secure: cookieOptions.secure,
     sameSite: cookieOptions.sameSite,
   });
-  logAuthEvent('logout', req);
   return res.status(200).json({ message: 'Logged out successfully.' });
 };
 

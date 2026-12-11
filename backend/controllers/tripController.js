@@ -124,7 +124,6 @@ const getTripReviews = async (req, res) => {
     });
 
   } catch (error) { 
-    console.error(error); 
     return res.status(500).json({ 
       message: 'Database error' 
     }); 
@@ -138,7 +137,6 @@ const allTripsWithRatings = async (req, res) => {
     const [results] = await db.query(query);
     return res.status(200).json({ data: results });
   } catch (error) { 
-    console.error(error); 
     return res.status(500).json({ 
       message: 'Database error' 
     }); 

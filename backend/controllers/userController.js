@@ -15,7 +15,6 @@ const retrieveAllUsers = async (req, res) => {
       values.push(`%${search}%`, `%${search}%`);
     }
 
-    query += ' ORDER BY CREATED_AT DESC';
     const [users] = await db.query(query, values);
 
     return res.status(200).json({
@@ -23,7 +22,6 @@ const retrieveAllUsers = async (req, res) => {
       data: users,
     });
   } catch (error) {
-    console.error('Could not retrieve users:', error.message);
     return res.status(500).json({ message: 'Could not retrieve users.' });
   }
 };
@@ -47,7 +45,6 @@ const retrieveUserById = async (req, res) => {
 
     return res.status(200).json({ data: users[0] });
   } catch (error) {
-    console.error('Could not retrieve user:', error.message);
     return res.status(500).json({ message: 'Could not retrieve user.' });
   }
 };
@@ -94,7 +91,6 @@ const updateUserById = async (req, res) => {
 
     return res.status(200).json({ message: 'User updated successfully.' });
   } catch (error) {
-    console.error('Could not update user:', error.message);
     return res.status(500).json({ message: 'Could not update user.' });
   }
 };
@@ -111,10 +107,17 @@ const deleteUserById = async (req, res) => {
   }
 
   try {
-    const [result] = await db.query(
-      'DELETE FROM USERS WHERE ID = ?',
-      [userId],
-    );
+    const [projects] = await db.query('SELECT ID FROM PROJECTS WHERE USER_ID = ?', [userId]);
+    for (const project of projects) {
+      const [tasks] = await db.query('SELECT ID FROM TASKS WHERE PROJECT_ID = ?', [project.ID]);
+      for (const task of tasks) {
+        await db.query('DELETE FROM DAILY_FOCUS WHERE TASK_ID = ?', [task.ID]);
+      }
+      await db.query('DELETE FROM TASKS WHERE PROJECT_ID = ?', [project.ID]);
+    }
+    await db.query('DELETE FROM DAILY_FOCUS WHERE USER_ID = ?', [userId]);
+    await db.query('DELETE FROM PROJECTS WHERE USER_ID = ?', [userId]);
+    const [result] = await db.query('DELETE FROM USERS WHERE ID = ?', [userId]);
 
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: 'User not found.' });
@@ -122,7 +125,6 @@ const deleteUserById = async (req, res) => {
 
     return res.status(200).json({ message: 'User deleted successfully.' });
   } catch (error) {
-    console.error('Could not delete user:', error.message);
     return res.status(500).json({ message: 'Could not delete user.' });
   }
 };

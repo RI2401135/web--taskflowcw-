@@ -3,7 +3,7 @@ const { db } = require('../db');
 const retrieveAllProjects = async (req, res) => {
   try {
     const [projects] = await db.query(
-      'SELECT ID, USER_ID, NAME, DESCRIPTION, CREATED_AT, UPDATED_AT FROM PROJECTS WHERE USER_ID = ? ORDER BY CREATED_AT DESC',
+      'SELECT ID, USER_ID, NAME, DESCRIPTION, CREATED_AT, UPDATED_AT FROM PROJECTS WHERE USER_ID = ?',
       [req.user.id],
     );
 
@@ -12,7 +12,6 @@ const retrieveAllProjects = async (req, res) => {
       data: projects,
     });
   } catch (error) {
-    console.error('Could not retrieve projects:', error.message);
     return res.status(500).json({ message: 'Could not retrieve projects.' });
   }
 };
@@ -48,7 +47,6 @@ const createProject = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Could not create project:', error.message);
     return res.status(500).json({ message: 'Could not create project.' });
   }
 };
@@ -86,7 +84,6 @@ const updateProjectById = async (req, res) => {
 
     return res.status(200).json({ message: 'Project updated successfully.' });
   } catch (error) {
-    console.error('Could not update project:', error.message);
     return res.status(500).json({ message: 'Could not update project.' });
   }
 };
@@ -108,14 +105,15 @@ const deleteProjectById = async (req, res) => {
       return res.status(404).json({ message: 'Project not found.' });
     }
 
-    await db.query(
-      'DELETE FROM PROJECTS WHERE ID = ? AND USER_ID = ?',
-      [projectId, req.user.id],
-    );
+    const [tasks] = await db.query('SELECT ID FROM TASKS WHERE PROJECT_ID = ?', [projectId]);
+    for (const task of tasks) {
+      await db.query('DELETE FROM DAILY_FOCUS WHERE TASK_ID = ?', [task.ID]);
+    }
+    await db.query('DELETE FROM TASKS WHERE PROJECT_ID = ?', [projectId]);
+    await db.query('DELETE FROM PROJECTS WHERE ID = ? AND USER_ID = ?', [projectId, req.user.id]);
 
     return res.status(200).json({ message: 'Project deleted successfully.' });
   } catch (error) {
-    console.error('Could not delete project:', error.message);
     return res.status(500).json({ message: 'Could not delete project.' });
   }
 };

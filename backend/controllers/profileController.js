@@ -14,7 +14,6 @@ const getMyProfile = async (req, res) => {
 
     return res.status(200).json({ data: users[0] });
   } catch (error) {
-    console.error('Could not retrieve profile:', error.message);
     return res.status(500).json({ message: 'Could not retrieve profile.' });
   }
 };
@@ -55,8 +54,6 @@ const updateMyProfile = async (req, res) => {
     if (error.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ message: 'That email is already in use.' });
     }
-
-    console.error('Could not update profile:', error.message);
     return res.status(500).json({ message: 'Could not update profile.' });
   }
 };
