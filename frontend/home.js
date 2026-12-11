@@ -136,6 +136,84 @@ async function loadProjects() {
       const projectDescription = document.createElement('p');
       projectDescription.textContent = project.DESCRIPTION || 'No description';
 
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.textContent = 'Edit Project';
+
+      const editForm = document.createElement('form');
+      editForm.hidden = true;
+
+      const nameLabel = document.createElement('label');
+      nameLabel.textContent = 'Project name';
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.maxLength = 150;
+      nameInput.required = true;
+      nameInput.value = project.NAME;
+      nameLabel.appendChild(nameInput);
+
+      const descriptionLabel = document.createElement('label');
+      descriptionLabel.textContent = 'Description';
+      const descriptionInput = document.createElement('input');
+      descriptionInput.type = 'text';
+      descriptionInput.value = project.DESCRIPTION || '';
+      descriptionLabel.appendChild(descriptionInput);
+
+      const saveButton = document.createElement('button');
+      saveButton.type = 'submit';
+      saveButton.textContent = 'Save Changes';
+
+      const cancelButton = document.createElement('button');
+      cancelButton.type = 'button';
+      cancelButton.textContent = 'Cancel';
+      cancelButton.addEventListener('click', () => {
+        editForm.hidden = true;
+      });
+
+      editForm.appendChild(nameLabel);
+      editForm.appendChild(descriptionLabel);
+      editForm.appendChild(saveButton);
+      editForm.appendChild(cancelButton);
+
+      editButton.addEventListener('click', () => {
+        editForm.hidden = !editForm.hidden;
+        nameInput.value = project.NAME;
+        descriptionInput.value = project.DESCRIPTION || '';
+      });
+
+      editForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        try {
+          const updateResponse = await fetch(`${API}/projects/${project.ID}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              name: nameInput.value.trim(),
+              description: descriptionInput.value.trim(),
+            }),
+          });
+          const updateData = await updateResponse.json();
+
+          if (updateResponse.status === 401) {
+            window.location.href = 'login.html';
+            return;
+          }
+
+          if (!updateResponse.ok) {
+            pageMessage.textContent = updateData.message || 'Could not update the project.';
+            return;
+          }
+
+          pageMessage.textContent = updateData.message;
+          loadProjects();
+          loadFocusTasks();
+        } catch (error) {
+          pageMessage.textContent = 'Could not connect to update the project.';
+        }
+      });
+
       const deleteButton = document.createElement('button');
       deleteButton.type = 'button';
       deleteButton.textContent = 'Delete Project';
@@ -176,6 +254,8 @@ async function loadProjects() {
 
       projectCard.appendChild(projectName);
       projectCard.appendChild(projectDescription);
+      projectCard.appendChild(editButton);
+      projectCard.appendChild(editForm);
       projectCard.appendChild(deleteButton);
       projectsList.appendChild(projectCard);
     });
