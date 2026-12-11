@@ -136,8 +136,47 @@ async function loadProjects() {
       const projectDescription = document.createElement('p');
       projectDescription.textContent = project.DESCRIPTION || 'No description';
 
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.textContent = 'Delete Project';
+      deleteButton.addEventListener('click', async () => {
+        const shouldDelete = window.confirm(
+          'Delete this project and all of its tasks? This cannot be undone.',
+        );
+
+        if (!shouldDelete) {
+          return;
+        }
+
+        try {
+          const deleteResponse = await fetch(`${API}/projects/${project.ID}`, {
+            method: 'DELETE',
+            credentials: 'include',
+          });
+          const deleteData = await deleteResponse.json();
+
+          if (deleteResponse.status === 401) {
+            window.location.href = 'login.html';
+            return;
+          }
+
+          if (!deleteResponse.ok) {
+            pageMessage.textContent = deleteData.message || 'Could not delete the project.';
+            return;
+          }
+
+          pageMessage.textContent = deleteData.message;
+          loadProjects();
+          loadTasks();
+          loadFocusTasks();
+        } catch (error) {
+          pageMessage.textContent = 'Could not connect to delete the project.';
+        }
+      });
+
       projectCard.appendChild(projectName);
       projectCard.appendChild(projectDescription);
+      projectCard.appendChild(deleteButton);
       projectsList.appendChild(projectCard);
     });
   } catch (error) {
