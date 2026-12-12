@@ -249,7 +249,12 @@ footer {
 
 .nav-links {
     display: flex;
+    align-items: center;
     gap: 20px;
+}
+
+.nav-links[hidden] {
+    display: none;
 }
 
 .home-card {
@@ -360,6 +365,58 @@ footer {
 
 .overdue-warning[hidden] {
     display: none;
+}
+
+.admin-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.admin-stat-card {
+    padding: 18px;
+    background: #fff7fa;
+    border: 1px solid #ecdde4;
+    border-radius: 8px;
+}
+
+.admin-stat-card h3 {
+    color: #5c3a4d;
+    margin-bottom: 8px;
+}
+
+.admin-stat-card p {
+    color: #8f5978;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.admin-user-card {
+    padding: 14px 0;
+    border-bottom: 1px solid #ecdde4;
+}
+
+.admin-user-card h3 {
+    color: #5c3a4d;
+    margin-bottom: 6px;
+}
+
+.admin-user-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.admin-user-actions label {
+    margin: 0;
+}
+
+.admin-user-actions button {
+    display: inline-block;
+    margin: 8px 0;
 }
 
 @media (max-width: 600px) {

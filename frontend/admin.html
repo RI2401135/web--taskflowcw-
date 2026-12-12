@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow | Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-page">
+  <nav class="navbar">
+    <h2>Task<span>Flow</span></h2>
+    <div class="nav-links">
+      <a href="home.html">My Dashboard</a>
+      <button id="logoutBtn" type="button">Log Out</button>
+    </div>
+  </nav>
+
+  <main class="dashboard-container">
+    <header class="dashboard-header">
+      <h1 id="adminWelcome">Admin Dashboard</h1>
+      <p>A simple overview of TaskFlow and its users.</p>
+    </header>
+
+    <p id="adminMessage" class="page-message" aria-live="polite"></p>
+
+    <section class="dashboard-section">
+      <h2>Statistics</h2>
+      <div class="admin-stat-grid">
+        <article class="admin-stat-card">
+          <h3>Users</h3>
+          <p id="userCount">—</p>
+        </article>
+        <article class="admin-stat-card">
+          <h3>Projects</h3>
+          <p id="projectCount">—</p>
+        </article>
+        <article class="admin-stat-card">
+          <h3>Tasks</h3>
+          <p id="taskCount">—</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+      <h2>Manage Users</h2>
+      <div id="adminUsers">
+        <p>Loading users...</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>TaskFlow coursework project</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+
+</html>

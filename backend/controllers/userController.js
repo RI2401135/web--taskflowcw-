@@ -7,7 +7,7 @@ const retrieveAllUsers = async (req, res) => {
     : '';
 
   try {
-    let query = 'SELECT ID, USERNAME, EMAIL, ROLE, IS_ACTIVE, CREATED_AT FROM USERS';
+    let query = 'SELECT ID, USERNAME, EMAIL, ROLE, CREATED_AT FROM USERS';
     const values = [];
 
     if (search) {
@@ -35,7 +35,7 @@ const retrieveUserById = async (req, res) => {
 
   try {
     const [users] = await db.query(
-      'SELECT ID, USERNAME, EMAIL, ROLE, IS_ACTIVE, CREATED_AT FROM USERS WHERE ID = ?',
+      'SELECT ID, USERNAME, EMAIL, ROLE, CREATED_AT FROM USERS WHERE ID = ?',
       [userId],
     );
 
@@ -53,27 +53,22 @@ const updateUserById = async (req, res) => {
   const userId = Number(req.params.id);
   const body = req.body || {};
   const role = body.role;
-  const isActive = body.isActive;
 
   if (!Number.isSafeInteger(userId) || userId <= 0) {
     return res.status(400).json({ message: 'Invalid user ID.' });
   }
 
-  if (role === undefined && isActive === undefined) {
-    return res.status(400).json({ message: 'Provide a role or isActive value to update.' });
+  if (role === undefined) {
+    return res.status(400).json({ message: 'Provide a role to update.' });
   }
 
   if (role !== undefined && role !== 'user' && role !== 'admin') {
     return res.status(400).json({ message: 'Role must be user or admin.' });
   }
 
-  if (isActive !== undefined && typeof isActive !== 'boolean') {
-    return res.status(400).json({ message: 'isActive must be true or false.' });
-  }
-
   try {
     const [users] = await db.query(
-      'SELECT ROLE, IS_ACTIVE FROM USERS WHERE ID = ?',
+      'SELECT ID FROM USERS WHERE ID = ?',
       [userId],
     );
 
@@ -81,12 +76,9 @@ const updateUserById = async (req, res) => {
       return res.status(404).json({ message: 'User not found.' });
     }
 
-    const updatedRole = role === undefined ? users[0].ROLE : role;
-    const updatedIsActive = isActive === undefined ? users[0].IS_ACTIVE : isActive;
-
     await db.query(
-      'UPDATE USERS SET ROLE = ?, IS_ACTIVE = ? WHERE ID = ?',
-      [updatedRole, updatedIsActive, userId],
+      'UPDATE USERS SET ROLE = ? WHERE ID = ?',
+      [role, userId],
     );
 
     return res.status(200).json({ message: 'User updated successfully.' });

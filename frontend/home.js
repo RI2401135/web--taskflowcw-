@@ -2,6 +2,7 @@ const welcomeText = document.getElementById('welcomeText');
 const profileText = document.getElementById('profileText');
 const pageMessage = document.getElementById('pageMessage');
 const logoutBtn = document.getElementById('logoutBtn');
+const adminLink = document.getElementById('adminLink');
 const projectsList = document.getElementById('projectsList');
 const projectForm = document.getElementById('projectForm');
 const taskProject = document.getElementById('taskProject');
@@ -82,6 +83,7 @@ async function loadProfile() {
 
     welcomeText.textContent = `Welcome, ${data.data.USERNAME}`;
     profileText.textContent = `${data.data.EMAIL} (${data.data.ROLE})`;
+    adminLink.hidden = data.data.ROLE !== 'admin';
   } catch (error) {
     pageMessage.textContent = 'Could not connect to the TaskFlow server.';
   }

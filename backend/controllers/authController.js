@@ -81,12 +81,12 @@ const loginUser = async (req, res) => {
 
   try {
     const [users] = await db.query(
-      'SELECT ID, USERNAME, EMAIL, PASSWORD, ROLE, IS_ACTIVE FROM USERS WHERE EMAIL = ?',
+      'SELECT ID, USERNAME, EMAIL, PASSWORD, ROLE FROM USERS WHERE EMAIL = ?',
       [cleanEmail],
     );
     const user = users[0];
 
-    if (!user || !user.IS_ACTIVE || !(await bcrypt.compare(password, user.PASSWORD))) {
+    if (!user || !(await bcrypt.compare(password, user.PASSWORD))) {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
