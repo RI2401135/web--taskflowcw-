@@ -2,8 +2,13 @@ const countdownDisplay = document.getElementById('countdown');
 const countdownMessage = document.getElementById('countdown-message');
 
 let remainingSeconds = 0;
+let countdownLoaded = false;
 
 function showCountdown() {
+    if (!countdownLoaded) {
+        return;
+    }
+
     if (remainingSeconds <= 0) {
         countdownDisplay.innerHTML = '';
         countdownMessage.textContent = 'Avengers: Doomsday is now releasing in Egypt!';
@@ -38,18 +43,24 @@ function showCountdown() {
 async function loadCountdown() {
     try {
         const response = await fetch(`${API}/countdown`);
-        const data = await response.json();
-
         if (!response.ok) {
             throw new Error('Could not load countdown.');
         }
+        const data = await response.json();
 
-        remainingSeconds = Math.floor(data.remainingMilliseconds / 1000);
+        if (typeof data.remainingMilliseconds !== 'number') {
+            throw new Error('Countdown response is invalid.');
+        }
+
+        remainingSeconds = Math.max(0, Math.floor(data.remainingMilliseconds / 1000));
+        countdownLoaded = true;
         countdownMessage.textContent = `Release date: ${data.releaseDate} (${data.timezone})`;
         showCountdown();
     } catch (error) {
-        countdownDisplay.textContent = 'Countdown is temporarily unavailable.';
-        countdownMessage.textContent = '';
+        if (!countdownLoaded) {
+            countdownDisplay.textContent = 'Countdown is temporarily unavailable.';
+            countdownMessage.textContent = '';
+        }
     }
 }
 
