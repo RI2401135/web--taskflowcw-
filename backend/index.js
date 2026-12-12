@@ -1,6 +1,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+const path = require('path');
 const authRouter = require('./routes/authRoutes');
 const projectRouter = require('./routes/projectRoutes');
 const taskRouter = require('./routes/taskRoutes');
@@ -18,7 +19,7 @@ app.use(cors({
 }));
 app.use(cookieParser());
 
-app.get('/', (request, response) => {
+app.get('/health', (request, response) => {
   response.json({ message: 'TaskFlow API is running.' });
 });
 
@@ -29,5 +30,7 @@ app.use('/users', userRouter);
 app.use('/admin', adminRouter);
 app.use('/focus', focusRouter);
 app.use('/profile', profileRouter);
+
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 module.exports = { app };

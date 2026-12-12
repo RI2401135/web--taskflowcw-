@@ -10,7 +10,7 @@ const signToken = require('../utils/signToken');
 
 const cookieOptions = {
   httpOnly: true,
-  secure: false, // Local coursework runs over HTTP.
+  secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax',
   maxAge: 60 * 60 * 1000,
 };

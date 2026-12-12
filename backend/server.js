@@ -19,9 +19,7 @@ async function startServer() {
     await db.query(createDailyFocusTable);
 
     const port = Number(process.env.PORT) || 5000;
-    const hostname = process.env.HOSTNAME || 'localhost';
-
-    app.listen(port, hostname);
+    app.listen(port);
   } catch (error) {
     process.exitCode = 1;
     await db.end();

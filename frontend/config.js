@@ -1,7 +1,10 @@
-// Use the SAME hostname as the page so the login cookie is sent.
-// Page at http://127.0.0.1:5500  ->  API at http://127.0.0.1:5000
-// Page at http://localhost:5500  ->  API at http://localhost:5000
-const API = `http://${window.location.hostname || '127.0.0.1'}:5000`;
+// Live Server uses the backend's local port. Hosted pages use their own origin.
+const isLocalLiveServer =
+  ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+  window.location.port === '5500';
+const API = isLocalLiveServer
+  ? `http://${window.location.hostname}:5000`
+  : window.location.origin;
 
 // Escape text before putting it in innerHTML (prevents XSS)
 function esc(value) {
