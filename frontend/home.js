@@ -30,6 +30,126 @@ function getLocalDateString(dateValue) {
   return `${year}-${month}-${day}`;
 }
 
+function addEditInput(form, labelText, id, type, value, required = false) {
+  const label = document.createElement('label');
+  label.htmlFor = id;
+  label.textContent = labelText;
+
+  const input = document.createElement('input');
+  input.id = id;
+  input.type = type;
+  input.value = value;
+  input.required = required;
+  form.appendChild(label);
+  form.appendChild(input);
+  return input;
+}
+
+function addEditSelect(form, labelText, id, options, value) {
+  const label = document.createElement('label');
+  label.htmlFor = id;
+  label.textContent = labelText;
+
+  const select = document.createElement('select');
+  select.id = id;
+  options.forEach((optionValue) => {
+    const option = document.createElement('option');
+    option.value = optionValue;
+    option.textContent = optionValue.replace('_', ' ');
+    select.appendChild(option);
+  });
+  select.value = value;
+  form.appendChild(label);
+  form.appendChild(select);
+  return select;
+}
+
+function createTaskEditForm(task) {
+  const form = document.createElement('form');
+  form.hidden = true;
+
+  const titleInput = addEditInput(
+    form, 'Task title', `task-title-${task.ID}`, 'text', task.TITLE, true,
+  );
+  titleInput.maxLength = 200;
+
+  const descriptionInput = addEditInput(
+    form, 'Description', `task-description-${task.ID}`, 'text', task.DESCRIPTION || '',
+  );
+  const statusSelect = addEditSelect(
+    form,
+    'Status',
+    `task-status-${task.ID}`,
+    ['not_started', 'in_progress', 'completed'],
+    task.STATUS,
+  );
+  const prioritySelect = addEditSelect(
+    form,
+    'Priority',
+    `task-priority-${task.ID}`,
+    ['low', 'medium', 'high'],
+    task.PRIORITY,
+  );
+  const dueDateInput = addEditInput(
+    form,
+    'Due date',
+    `task-due-date-${task.ID}`,
+    'date',
+    task.DUE_DATE ? getLocalDateString(task.DUE_DATE) : '',
+  );
+
+  const saveButton = document.createElement('button');
+  saveButton.type = 'submit';
+  saveButton.textContent = 'Save Changes';
+
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button';
+  cancelButton.textContent = 'Cancel';
+  cancelButton.addEventListener('click', () => {
+    form.hidden = true;
+  });
+
+  form.appendChild(saveButton);
+  form.appendChild(cancelButton);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    try {
+      const response = await fetch(`${API}/tasks/${task.ID}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          title: titleInput.value.trim(),
+          description: descriptionInput.value.trim(),
+          status: statusSelect.value,
+          priority: prioritySelect.value,
+          dueDate: dueDateInput.value || null,
+        }),
+      });
+      const data = await response.json();
+
+      if (response.status === 401) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      if (!response.ok) {
+        pageMessage.textContent = data.message || 'Could not update the task.';
+        return;
+      }
+
+      pageMessage.textContent = data.message;
+      await loadTasks();
+      await loadFocusTasks();
+    } catch (error) {
+      pageMessage.textContent = 'Could not connect to update the task.';
+    }
+  });
+
+  return form;
+}
+
 function showOverdueTasks(tasks) {
   const today = getTodayDate();
   const overdueTasks = tasks.filter((task) => (
@@ -323,6 +443,15 @@ async function loadTasks() {
         ? `Due: ${new Date(task.DUE_DATE).toLocaleDateString()}`
         : 'No due date';
 
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.textContent = 'Edit Task';
+
+      const editForm = createTaskEditForm(task);
+      editButton.addEventListener('click', () => {
+        editForm.hidden = !editForm.hidden;
+      });
+
       const deleteButton = document.createElement('button');
       deleteButton.type = 'button';
       deleteButton.textContent = 'Delete Task';
@@ -356,6 +485,8 @@ async function loadTasks() {
       taskCard.appendChild(taskDescription);
       taskCard.appendChild(taskDetails);
       taskCard.appendChild(taskDueDate);
+      taskCard.appendChild(editButton);
+      taskCard.appendChild(editForm);
       taskCard.appendChild(deleteButton);
       tasksList.appendChild(taskCard);
     });
