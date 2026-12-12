@@ -1,5 +1,10 @@
 const welcomeText = document.getElementById('welcomeText');
 const profileText = document.getElementById('profileText');
+const editProfileButton = document.getElementById('editProfileButton');
+const profileForm = document.getElementById('profileForm');
+const profileUsername = document.getElementById('profileUsername');
+const profileEmail = document.getElementById('profileEmail');
+const cancelProfileEdit = document.getElementById('cancelProfileEdit');
 const pageMessage = document.getElementById('pageMessage');
 const logoutBtn = document.getElementById('logoutBtn');
 const adminLink = document.getElementById('adminLink');
@@ -16,6 +21,7 @@ const focusLimitMessage = document.getElementById('focusLimitMessage');
 const focusAddButton = focusForm.querySelector('button[type="submit"]');
 const overdueWarning = document.getElementById('overdueWarning');
 const MAX_FOCUS_TASKS = 3;
+let currentProfile = null;
 focusAddButton.disabled = true;
 
 function getTodayDate() {
@@ -208,10 +214,70 @@ async function loadProfile() {
     welcomeText.textContent = `Welcome, ${data.data.USERNAME}`;
     profileText.textContent = `${data.data.EMAIL} (${data.data.ROLE})`;
     adminLink.hidden = data.data.ROLE !== 'admin';
+    currentProfile = {
+      username: data.data.USERNAME,
+      email: data.data.EMAIL,
+    };
+    editProfileButton.disabled = false;
   } catch (error) {
     pageMessage.textContent = 'Could not connect to the TaskFlow server.';
   }
 }
+
+editProfileButton.addEventListener('click', () => {
+  if (!currentProfile) {
+    return;
+  }
+
+  profileUsername.value = currentProfile.username;
+  profileEmail.value = currentProfile.email;
+  profileForm.hidden = false;
+  profileUsername.focus();
+});
+
+cancelProfileEdit.addEventListener('click', () => {
+  profileForm.hidden = true;
+  profileUsername.value = currentProfile.username;
+  profileEmail.value = currentProfile.email;
+});
+
+profileForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const username = profileUsername.value.trim();
+  const email = profileEmail.value.trim();
+
+  if (username === currentProfile.username && email === currentProfile.email) {
+    pageMessage.textContent = 'No profile changes to save.';
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API}/profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ username, email }),
+    });
+    const data = await response.json();
+
+    if (response.status === 401) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    if (!response.ok) {
+      pageMessage.textContent = data.message || 'Could not update your profile.';
+      return;
+    }
+
+    pageMessage.textContent = data.message;
+    profileForm.hidden = true;
+    await loadProfile();
+  } catch (error) {
+    pageMessage.textContent = 'Could not connect to update your profile.';
+  }
+});
 
 async function loadProjects() {
   try {

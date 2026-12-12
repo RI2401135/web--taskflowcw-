@@ -27,6 +27,20 @@
     <div id="overdueWarning" class="overdue-warning" role="status" hidden></div>
 
     <section class="dashboard-section">
+      <h2>My Profile</h2>
+      <p>Update your username or email address.</p>
+      <button id="editProfileButton" type="button" disabled>Edit Profile</button>
+      <form id="profileForm" hidden>
+        <label for="profileUsername">Username</label>
+        <input id="profileUsername" type="text" maxlength="100" required>
+        <label for="profileEmail">Email</label>
+        <input id="profileEmail" type="email" required>
+        <button type="submit">Save Profile</button>
+        <button id="cancelProfileEdit" type="button">Cancel</button>
+      </form>
+    </section>
+
+    <section class="dashboard-section">
       <h2>My Projects</h2>
       <form id="projectForm">
         <label for="projectName">New project name</label>
