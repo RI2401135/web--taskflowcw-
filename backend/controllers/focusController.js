@@ -1,4 +1,5 @@
 const { db } = require('../db');
+const MAX_FOCUS_TASKS = 3;
 
 const addTaskToFocus = async (req, res) => {
   const body = req.body || {};
@@ -23,6 +24,21 @@ const addTaskToFocus = async (req, res) => {
 
     if (tasks.length === 0) {
       return res.status(404).json({ message: 'Task not found.' });
+    }
+
+    const [focusTasks] = await db.query(
+      'SELECT TASK_ID FROM DAILY_FOCUS WHERE USER_ID = ? AND FOCUS_DATE = ?',
+      [req.user.id, focusDate],
+    );
+
+    if (focusTasks.some((focusTask) => Number(focusTask.TASK_ID) === taskId)) {
+      return res.status(409).json({ message: 'This task is already in focus for that date.' });
+    }
+
+    if (focusTasks.length >= MAX_FOCUS_TASKS) {
+      return res.status(409).json({
+        message: 'You can choose up to 3 tasks for Today’s Focus on one date.',
+      });
     }
 
     await db.query(

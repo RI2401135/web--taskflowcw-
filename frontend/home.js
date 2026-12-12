@@ -12,7 +12,11 @@ const focusDate = document.getElementById('focusDate');
 const focusForm = document.getElementById('focusForm');
 const focusTask = document.getElementById('focusTask');
 const focusList = document.getElementById('focusList');
+const focusLimitMessage = document.getElementById('focusLimitMessage');
+const focusAddButton = focusForm.querySelector('button[type="submit"]');
 const overdueWarning = document.getElementById('overdueWarning');
+const MAX_FOCUS_TASKS = 3;
+focusAddButton.disabled = true;
 
 function getTodayDate() {
   const today = new Date();
@@ -475,7 +479,8 @@ async function loadTasks() {
           }
 
           pageMessage.textContent = deleteData.message;
-          loadTasks();
+          await loadTasks();
+          await loadFocusTasks();
         } catch (error) {
           pageMessage.textContent = 'Could not connect to delete the task.';
         }
@@ -500,6 +505,8 @@ async function loadFocusTasks() {
 
   if (!selectedDate) {
     focusList.textContent = 'Choose a date to see focus tasks.';
+    focusLimitMessage.textContent = 'Choose a date to see how many focus tasks are selected.';
+    focusAddButton.disabled = true;
     return;
   }
 
@@ -520,6 +527,14 @@ async function loadFocusTasks() {
       focusList.textContent = data.message || 'Could not load focus tasks.';
       return;
     }
+
+    const focusCount = data.data.length;
+    const focusLimitReached = focusCount >= MAX_FOCUS_TASKS;
+    focusTask.disabled = focusLimitReached;
+    focusAddButton.disabled = focusLimitReached;
+    focusLimitMessage.textContent = focusLimitReached
+      ? 'This date already has 3 focus tasks. Remove one before adding another.'
+      : `${focusCount} of ${MAX_FOCUS_TASKS} focus tasks selected for this date.`;
 
     focusList.textContent = '';
 
@@ -581,6 +596,11 @@ focusDate.addEventListener('change', loadFocusTasks);
 focusForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
+  if (!focusDate.value) {
+    pageMessage.textContent = 'Choose a date before adding a task to Today’s Focus.';
+    return;
+  }
+
   try {
     const response = await fetch(`${API}/focus`, {
       method: 'POST',
@@ -597,6 +617,7 @@ focusForm.addEventListener('submit', async (event) => {
 
     if (!response.ok) {
       pageMessage.textContent = data.message || 'Could not add the task to focus.';
+      await loadFocusTasks();
       return;
     }
 
