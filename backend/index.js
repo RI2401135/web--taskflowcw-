@@ -23,6 +23,18 @@ app.get('/health', (request, response) => {
   response.json({ message: 'TaskFlow API is running.' });
 });
 
+app.get('/countdown', (request, response) => {
+  const serverTime = Date.now();
+  const releaseTime = Date.parse('2026-12-16T00:00:00+02:00');
+
+  response.json({
+    title: 'Avengers: Doomsday',
+    releaseDate: '2026-12-16',
+    timezone: 'Africa/Cairo',
+    remainingMilliseconds: Math.max(0, releaseTime - serverTime),
+  });
+});
+
 app.use('/auth', authRouter);
 app.use('/projects', projectRouter);
 app.use('/tasks', taskRouter);

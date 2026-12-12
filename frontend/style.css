@@ -85,6 +85,57 @@ body {
     margin-bottom: 25px;
 }
 
+/* Avengers: Doomsday countdown */
+.countdown-section {
+    padding: 32px 20px;
+    margin: 0 auto 30px;
+    width: 84%;
+    max-width: 1000px;
+    text-align: center;
+    background: white;
+    border: 1px solid #ecdde4;
+    border-radius: 10px;
+}
+
+.countdown-section h2 {
+    color: #5c3a4d;
+    margin-bottom: 8px;
+}
+
+.countdown {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0 10px;
+}
+
+.countdown-unit {
+    min-width: 82px;
+    padding: 12px;
+    color: #5c3a4d;
+    background: #fff7fa;
+    border: 1px solid #ecdde4;
+    border-radius: 8px;
+}
+
+.countdown-number {
+    display: block;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.countdown-label {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+}
+
+.countdown-message {
+    color: #8f5978;
+    font-weight: bold;
+}
+
 /* Button */
 button {
     background-color: #a56b8a;
@@ -172,6 +223,10 @@ footer {
 
     .content-section {
         padding: 40px 5%;
+    }
+
+    .countdown-section {
+        width: 92%;
     }
 }
 
