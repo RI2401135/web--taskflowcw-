@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+<!-- Collect the user's login details and show validation messages. -->
 <div class="container">
   <form id="loginForm" class="form-card" novalidate>
     <h2>Login</h2>
@@ -25,10 +26,12 @@
 
     <button type="submit">Login</button>
 
+    <!-- Provide navigation to account creation and the welcome page. -->
     <p class="switch">No account yet? <a href="signup.html">Sign up</a></p>
     <p class="switch"><a href="index.html">&larr; Back to TaskFlow</a></p>
   </form>
 </div>
+<!-- Load API settings before the login form's JavaScript. -->
 <script src="config.js"></script>
 <script src="login.js"></script>
 </body>

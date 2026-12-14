@@ -1,5 +1,6 @@
 const { db } = require('../db');
 
+// Return only projects owned by the signed-in user.
 const retrieveAllProjects = async (req, res) => {
   try {
     const [projects] = await db.query(
@@ -16,6 +17,7 @@ const retrieveAllProjects = async (req, res) => {
   }
 };
 
+// Validate and save a new project for the signed-in user.
 const createProject = async (req, res) => {
   const body = req.body || {};
   const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -51,6 +53,7 @@ const createProject = async (req, res) => {
   }
 };
 
+// Check ownership, then update the selected project.
 const updateProjectById = async (req, res) => {
   const projectId = Number(req.params.id);
   const body = req.body || {};
@@ -88,6 +91,7 @@ const updateProjectById = async (req, res) => {
   }
 };
 
+// Remove a project and its related tasks and focus selections.
 const deleteProjectById = async (req, res) => {
   const projectId = Number(req.params.id);
 
@@ -118,6 +122,7 @@ const deleteProjectById = async (req, res) => {
   }
 };
 
+// Make the project handlers available to projectRoutes.js.
 module.exports = {
   retrieveAllProjects,
   createProject,

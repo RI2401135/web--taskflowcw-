@@ -1,3 +1,4 @@
+// Legacy trip-page code; current TaskFlow pages do not load this script.
 async function getTrips() {
     const result = document.getElementById('result');
     result.innerHTML = '<p class="placeholder">Loading trips...</p>';

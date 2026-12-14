@@ -1,4 +1,5 @@
 document.getElementById("signupForm").addEventListener("submit", async (e) => {
+  // Handle account creation with JavaScript instead of a page refresh.
   e.preventDefault();
 
   const name = document.getElementById("signupName").value.trim();
@@ -27,8 +28,10 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
     valid = false;
   } else passErr.innerText = "";
 
+  // Stop before contacting the server if any field fails its checks.
   if (!valid) return;
 
+  // Send the new account details and handle success or errors.
   try {
     const res = await fetch(`${API}/auth/register`, {
       method: "POST",

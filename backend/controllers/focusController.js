@@ -1,6 +1,8 @@
 const { db } = require('../db');
+// Keep the per-date focus limit in one easy-to-change place.
 const MAX_FOCUS_TASKS = 3;
 
+// Check ownership and the three-task limit before saving a focus choice.
 const addTaskToFocus = async (req, res) => {
   const body = req.body || {};
   const taskId = Number(body.taskId);
@@ -55,6 +57,7 @@ const addTaskToFocus = async (req, res) => {
   }
 };
 
+// Return the signed-in user's focus tasks for the requested date.
 const retrieveFocusTasks = async (req, res) => {
   const queryParams = req.query || {};
   const focusDate = queryParams.date;
@@ -81,6 +84,7 @@ const retrieveFocusTasks = async (req, res) => {
   }
 };
 
+// Remove one focus choice for the requested user and date.
 const removeTaskFromFocus = async (req, res) => {
   const taskId = Number(req.params.taskId);
   const queryParams = req.query || {};
@@ -110,4 +114,5 @@ const removeTaskFromFocus = async (req, res) => {
   }
 };
 
+// Make the focus handlers available to focusRoutes.js.
 module.exports = { addTaskToFocus, retrieveFocusTasks, removeTaskFromFocus };

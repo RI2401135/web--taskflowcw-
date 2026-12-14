@@ -68,7 +68,7 @@ body {
     background-color: #e8b2c7;
 }
 
-/* Trips Section */
+/* Welcome-page description section. */
 .content-section {
     padding: 60px 8%;
     text-align: center;
@@ -83,57 +83,6 @@ body {
 .section-description {
     color: #777;
     margin-bottom: 25px;
-}
-
-/* Avengers: Doomsday countdown */
-.countdown-section {
-    padding: 32px 20px;
-    margin: 0 auto 30px;
-    width: 84%;
-    max-width: 1000px;
-    text-align: center;
-    background: white;
-    border: 1px solid #ecdde4;
-    border-radius: 10px;
-}
-
-.countdown-section h2 {
-    color: #5c3a4d;
-    margin-bottom: 8px;
-}
-
-.countdown {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 20px 0 10px;
-}
-
-.countdown-unit {
-    min-width: 82px;
-    padding: 12px;
-    color: #5c3a4d;
-    background: #fff7fa;
-    border: 1px solid #ecdde4;
-    border-radius: 8px;
-}
-
-.countdown-number {
-    display: block;
-    font-size: 26px;
-    font-weight: bold;
-}
-
-.countdown-label {
-    display: block;
-    margin-top: 4px;
-    font-size: 13px;
-}
-
-.countdown-message {
-    color: #8f5978;
-    font-weight: bold;
 }
 
 /* Button */
@@ -151,7 +100,7 @@ button:hover {
     background-color: #8f5978;
 }
 
-/* Trips Container */
+/* Legacy trip-list layout; the current TaskFlow pages do not use it. */
 .trips-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -167,7 +116,7 @@ button:hover {
     grid-column: 1 / -1;
 }
 
-/* Individual Trip Card */
+/* Legacy trip-card styling retained with the old trip-page styles. */
 .trip-card {
     background-color: white;
     padding: 25px;
@@ -225,12 +174,9 @@ footer {
         padding: 40px 5%;
     }
 
-    .countdown-section {
-        width: 92%;
-    }
 }
 
-/* Auth pages (login / signup / home) */
+/* Center and style the login and sign-up forms. */
 .container {
     min-height: 100vh;
     display: flex;
@@ -320,7 +266,7 @@ footer {
     margin: 8px 4px 0;
 }
 
-/* TaskFlow dashboard */
+/* Shared layout and cards for user and admin dashboards. */
 .dashboard-page {
     min-height: 100vh;
 }

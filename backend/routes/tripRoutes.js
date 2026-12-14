@@ -10,6 +10,7 @@ const {
 
 const { verifyToken, verifyAdmin } = require('../middlewares/authMiddlewares');
 
+// Legacy trip routes; the current main app does not mount this router.
 const tripRouter = express.Router();
 
 tripRouter.get('/', verifyToken, retrieveAllTrips);

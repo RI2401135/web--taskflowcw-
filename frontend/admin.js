@@ -5,10 +5,12 @@ const logoutBtn = document.getElementById('logoutBtn');
 
 let currentUserId = null;
 
+// Put a status or error message in the admin page.
 function showMessage(message) {
   adminMessage.textContent = message;
 }
 
+// Read JSON replies and redirect accounts without the required access.
 async function readResponse(response) {
   if (response.status === 401) {
     window.location.href = 'login.html';
@@ -28,6 +30,7 @@ async function readResponse(response) {
   return data;
 }
 
+// Confirm the current account is an admin before loading admin data.
 async function checkAdminAccess() {
   const response = await fetch(`${API}/profile`, { credentials: 'include' });
   const data = await readResponse(response);
@@ -46,6 +49,7 @@ async function checkAdminAccess() {
   return true;
 }
 
+// Fill the statistics cards with backend totals.
 async function loadStatistics() {
   const response = await fetch(`${API}/admin/stats`, { credentials: 'include' });
   const data = await readResponse(response);
@@ -59,6 +63,7 @@ async function loadStatistics() {
   document.getElementById('taskCount').textContent = data.tasks;
 }
 
+// Build one user card with role controls and an optional delete button.
 function createUserCard(user) {
   const card = document.createElement('article');
   card.className = 'admin-user-card';
@@ -111,6 +116,7 @@ function createUserCard(user) {
   return card;
 }
 
+// Load accounts and draw one card for each user.
 async function loadUsers() {
   const response = await fetch(`${API}/users`, { credentials: 'include' });
   const data = await readResponse(response);
@@ -130,6 +136,7 @@ async function loadUsers() {
   });
 }
 
+// Save a role change and refresh the user list.
 async function updateUser(userId, role) {
   try {
     const response = await fetch(`${API}/users/${userId}`, {
@@ -150,6 +157,7 @@ async function updateUser(userId, role) {
   }
 }
 
+// Confirm account deletion, then refresh the list and statistics.
 async function deleteUser(userId, username) {
   if (!window.confirm(`Delete ${username} and their projects and tasks?`)) {
     return;
@@ -173,6 +181,7 @@ async function deleteUser(userId, username) {
   }
 }
 
+// Clear the login cookie through the backend and return to the login page.
 logoutBtn.addEventListener('click', async () => {
   try {
     await fetch(`${API}/auth/logout`, {
@@ -185,6 +194,7 @@ logoutBtn.addEventListener('click', async () => {
   }
 });
 
+// Check admin access first, then load the dashboard's data.
 async function loadAdminDashboard() {
   try {
     if (await checkAdminAccess()) {

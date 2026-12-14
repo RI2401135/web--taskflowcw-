@@ -9,6 +9,7 @@
 </head>
 
 <body class="dashboard-page">
+  <!-- Main navigation includes admin access when allowed and logout. -->
   <nav class="navbar">
     <h2>Task<span>Flow</span></h2>
     <div class="nav-links">
@@ -18,23 +19,17 @@
   </nav>
 
   <main class="dashboard-container">
+    <!-- Show the user's name and account information. -->
     <header class="dashboard-header">
       <h1 id="welcomeText">My Dashboard</h1>
       <p id="profileText">Your projects and tasks in one place.</p>
     </header>
 
+    <!-- Reserve areas for action messages and overdue-task warnings. -->
     <p id="pageMessage" class="page-message" aria-live="polite"></p>
     <div id="overdueWarning" class="overdue-warning" role="status" hidden></div>
 
-    <section class="dashboard-section">
-      <h2>Avengers: Doomsday in Egypt</h2>
-      <p>Countdown to its Egypt release on 16 December 2026</p>
-      <div class="countdown" id="countdown" aria-live="polite">
-        <span>Loading countdown…</span>
-      </div>
-      <p class="countdown-message" id="countdown-message"></p>
-    </section>
-
+    <!-- Profile details can be viewed, edited, saved, or cancelled. -->
     <section class="dashboard-section">
       <h2>My Profile</h2>
       <p>Update your username or email address.</p>
@@ -49,6 +44,7 @@
       </form>
     </section>
 
+    <!-- Add projects and provide a place for their project cards. -->
     <section class="dashboard-section">
       <h2>My Projects</h2>
       <form id="projectForm">
@@ -63,6 +59,7 @@
       </div>
     </section>
 
+    <!-- Add tasks to projects and display the user's task cards. -->
     <section class="dashboard-section">
       <h2>My Tasks</h2>
       <form id="taskForm">
@@ -89,6 +86,7 @@
       </div>
     </section>
 
+    <!-- Select up to three tasks for a chosen date. -->
     <section class="dashboard-section">
       <h2>Today’s Focus</h2>
       <form id="focusForm">
@@ -111,9 +109,9 @@
     <p>TaskFlow coursework project</p>
   </footer>
 
+  <!-- Load shared API settings before dashboard behavior. -->
   <script src="config.js"></script>
   <script src="home.js"></script>
-  <script src="countdown.js"></script>
 </body>
 
 </html>

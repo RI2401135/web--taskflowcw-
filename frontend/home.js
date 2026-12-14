@@ -1,3 +1,4 @@
+// Keep references to page elements so the code can read and update the dashboard.
 const welcomeText = document.getElementById('welcomeText');
 const profileText = document.getElementById('profileText');
 const editProfileButton = document.getElementById('editProfileButton');
@@ -24,6 +25,7 @@ const MAX_FOCUS_TASKS = 3;
 let currentProfile = null;
 focusAddButton.disabled = true;
 
+// Format today's date for the date input and API.
 function getTodayDate() {
   const today = new Date();
   const year = today.getFullYear();
@@ -32,6 +34,7 @@ function getTodayDate() {
   return `${year}-${month}-${day}`;
 }
 
+// Convert a date value to YYYY-MM-DD without changing its local calendar day.
 function getLocalDateString(dateValue) {
   const date = new Date(dateValue);
   const year = date.getFullYear();
@@ -40,6 +43,7 @@ function getLocalDateString(dateValue) {
   return `${year}-${month}-${day}`;
 }
 
+// Add a labeled text/date input to a dynamically built edit form.
 function addEditInput(form, labelText, id, type, value, required = false) {
   const label = document.createElement('label');
   label.htmlFor = id;
@@ -55,6 +59,7 @@ function addEditInput(form, labelText, id, type, value, required = false) {
   return input;
 }
 
+// Add a labeled dropdown to a dynamically built edit form.
 function addEditSelect(form, labelText, id, options, value) {
   const label = document.createElement('label');
   label.htmlFor = id;
@@ -74,6 +79,7 @@ function addEditSelect(form, labelText, id, options, value) {
   return select;
 }
 
+// Build the hidden form used to edit one task and save its changes.
 function createTaskEditForm(task) {
   const form = document.createElement('form');
   form.hidden = true;
@@ -121,6 +127,7 @@ function createTaskEditForm(task) {
 
   form.appendChild(saveButton);
   form.appendChild(cancelButton);
+  // Send edited task fields to the backend and refresh the affected lists.
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
@@ -160,6 +167,7 @@ function createTaskEditForm(task) {
   return form;
 }
 
+// Find unfinished tasks whose due dates have passed and show a warning.
 function showOverdueTasks(tasks) {
   const today = getTodayDate();
   const overdueTasks = tasks.filter((task) => (
@@ -192,6 +200,7 @@ function showOverdueTasks(tasks) {
   overdueWarning.appendChild(taskNames);
 }
 
+// Load the signed-in user's profile and show admin access when appropriate.
 async function loadProfile() {
   try {
     const response = await fetch(`${API}/profile`, {
@@ -224,6 +233,7 @@ async function loadProfile() {
   }
 }
 
+// Open the profile form with the current saved values.
 editProfileButton.addEventListener('click', () => {
   if (!currentProfile) {
     return;
@@ -235,12 +245,14 @@ editProfileButton.addEventListener('click', () => {
   profileUsername.focus();
 });
 
+// Hide profile editing and restore the saved values if editing is cancelled.
 cancelProfileEdit.addEventListener('click', () => {
   profileForm.hidden = true;
   profileUsername.value = currentProfile.username;
   profileEmail.value = currentProfile.email;
 });
 
+// Validate and save profile changes, then reload the displayed profile.
 profileForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -279,6 +291,7 @@ profileForm.addEventListener('submit', async (event) => {
   }
 });
 
+// Load the user's projects and create the project cards and task dropdown options.
 async function loadProjects() {
   try {
     const response = await fetch(`${API}/projects`, {
@@ -306,6 +319,7 @@ async function loadProjects() {
     defaultOption.textContent = 'Choose a project';
     taskProject.appendChild(defaultOption);
 
+    // Add every project to the dropdown used when creating a task.
     data.data.forEach((project) => {
       const option = document.createElement('option');
       option.value = project.ID;
@@ -318,6 +332,7 @@ async function loadProjects() {
       return;
     }
 
+    // Build one card with edit and delete controls for each project.
     data.data.forEach((project) => {
       const projectCard = document.createElement('div');
       projectCard.className = 'project-card';
@@ -367,12 +382,14 @@ async function loadProjects() {
       editForm.appendChild(saveButton);
       editForm.appendChild(cancelButton);
 
+      // Show or hide the edit form and refill it with the saved project details.
       editButton.addEventListener('click', () => {
         editForm.hidden = !editForm.hidden;
         nameInput.value = project.NAME;
         descriptionInput.value = project.DESCRIPTION || '';
       });
 
+      // Send changed project details to the backend.
       editForm.addEventListener('submit', async (event) => {
         event.preventDefault();
 
@@ -409,6 +426,7 @@ async function loadProjects() {
       const deleteButton = document.createElement('button');
       deleteButton.type = 'button';
       deleteButton.textContent = 'Delete Project';
+      // Ask for confirmation before deleting the project and its related data.
       deleteButton.addEventListener('click', async () => {
         const shouldDelete = window.confirm(
           'Delete this project and all of its tasks? This cannot be undone.',
@@ -456,6 +474,7 @@ async function loadProjects() {
   }
 }
 
+// Load the user's tasks, update overdue warnings, and build task cards.
 async function loadTasks() {
   try {
     const response = await fetch(`${API}/tasks`, {
@@ -490,6 +509,7 @@ async function loadTasks() {
       return;
     }
 
+    // Add each task to the focus dropdown and build its dashboard card.
     data.data.forEach((task) => {
       const focusOption = document.createElement('option');
       focusOption.value = task.ID;
@@ -525,6 +545,7 @@ async function loadTasks() {
       const deleteButton = document.createElement('button');
       deleteButton.type = 'button';
       deleteButton.textContent = 'Delete Task';
+      // Delete this task and refresh both task and focus displays.
       deleteButton.addEventListener('click', async () => {
         try {
           const deleteResponse = await fetch(`${API}/tasks/${task.ID}`, {
@@ -566,6 +587,7 @@ async function loadTasks() {
   }
 }
 
+// Load and display the selected day's focus tasks and remaining slots.
 async function loadFocusTasks() {
   const selectedDate = focusDate.value;
 
@@ -622,6 +644,7 @@ async function loadFocusTasks() {
       const removeButton = document.createElement('button');
       removeButton.type = 'button';
       removeButton.textContent = 'Remove from Focus';
+      // Remove this task from focus for the selected date.
       removeButton.addEventListener('click', async () => {
         try {
           const removeResponse = await fetch(
@@ -657,8 +680,10 @@ async function loadFocusTasks() {
   }
 }
 
+// Reload focus tasks whenever the selected date changes.
 focusDate.addEventListener('change', loadFocusTasks);
 
+// Add the chosen task to focus for the selected date.
 focusForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -695,6 +720,7 @@ focusForm.addEventListener('submit', async (event) => {
   }
 });
 
+// Read the task form and ask the backend to create the task.
 taskForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -732,6 +758,7 @@ taskForm.addEventListener('submit', async (event) => {
   }
 });
 
+// Read the project form and ask the backend to create the project.
 projectForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -766,6 +793,7 @@ projectForm.addEventListener('submit', async (event) => {
   }
 });
 
+// Sign out through the backend, then return to the login page.
 logoutBtn.addEventListener('click', async () => {
   try {
     await fetch(`${API}/auth/logout`, {
@@ -779,6 +807,7 @@ logoutBtn.addEventListener('click', async () => {
   }
 });
 
+// Load the dashboard's saved data when the page opens.
 loadProfile();
 loadProjects();
 loadTasks();

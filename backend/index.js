@@ -10,8 +10,10 @@ const adminRouter = require('./routes/adminRoutes');
 const focusRouter = require('./routes/focusRoutes');
 const profileRouter = require('./routes/profileRoutes');
 
+// Create the Express app that receives browser requests.
 const app = express();
 
+// Read JSON request bodies and browser cookies; allow the frontend to send cookies.
 app.use(express.json());
 app.use(cors({
   origin: 'http://127.0.0.1:5500',
@@ -19,22 +21,12 @@ app.use(cors({
 }));
 app.use(cookieParser());
 
+// Simple public endpoint used to check that the server is running.
 app.get('/health', (request, response) => {
   response.json({ message: 'TaskFlow API is running.' });
 });
 
-app.get('/countdown', (request, response) => {
-  const serverTime = Date.now();
-  const releaseTime = Date.parse('2026-12-16T00:00:00+02:00');
-
-  response.json({
-    title: 'Avengers: Doomsday',
-    releaseDate: '2026-12-16',
-    timezone: 'Africa/Cairo',
-    remainingMilliseconds: Math.max(0, releaseTime - serverTime),
-  });
-});
-
+// Connect each URL group to the router for that feature.
 app.use('/auth', authRouter);
 app.use('/projects', projectRouter);
 app.use('/tasks', taskRouter);
@@ -43,6 +35,8 @@ app.use('/admin', adminRouter);
 app.use('/focus', focusRouter);
 app.use('/profile', profileRouter);
 
+// Serve the website's HTML, CSS, and JavaScript files.
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
+// Export the app so server.js can start listening for requests.
 module.exports = { app };

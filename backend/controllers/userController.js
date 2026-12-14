@@ -1,5 +1,6 @@
 const { db } = require('../db');
 
+// List accounts, optionally filtering by a name or email search.
 const retrieveAllUsers = async (req, res) => {
   const queryParams = req.query || {};
   const search = typeof queryParams.search === 'string'
@@ -26,6 +27,7 @@ const retrieveAllUsers = async (req, res) => {
   }
 };
 
+// Find one account by its numeric ID.
 const retrieveUserById = async (req, res) => {
   const userId = Number(req.params.id);
 
@@ -49,6 +51,7 @@ const retrieveUserById = async (req, res) => {
   }
 };
 
+// Check the requested role and update the selected account.
 const updateUserById = async (req, res) => {
   const userId = Number(req.params.id);
   const body = req.body || {};
@@ -87,6 +90,7 @@ const updateUserById = async (req, res) => {
   }
 };
 
+// Remove a user and their related projects, tasks, and focus entries.
 const deleteUserById = async (req, res) => {
   const userId = Number(req.params.id);
 
@@ -121,6 +125,7 @@ const deleteUserById = async (req, res) => {
   }
 };
 
+// Make the user-management handlers available to userRoutes.js.
 module.exports = {
   retrieveAllUsers,
   retrieveUserById,

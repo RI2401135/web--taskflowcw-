@@ -1,5 +1,6 @@
 const { db } = require('../db');
 
+// Count users, projects, and tasks for the admin overview.
 const getAdminStats = async (req, res) => {
   try {
     const [userRows] = await db.query('SELECT ID FROM USERS');
@@ -16,6 +17,7 @@ const getAdminStats = async (req, res) => {
   }
 };
 
+// Return all projects with the account that owns each one.
 const retrieveAllProjects = async (req, res) => {
   try {
     const [projects] = await db.query(
@@ -31,6 +33,7 @@ const retrieveAllProjects = async (req, res) => {
   }
 };
 
+// Return all tasks with their project and owner details.
 const retrieveAllTasks = async (req, res) => {
   try {
     const [tasks] = await db.query(
@@ -48,4 +51,5 @@ const retrieveAllTasks = async (req, res) => {
   }
 };
 
+// Make the statistics and overview handlers available to adminRoutes.js.
 module.exports = { getAdminStats, retrieveAllProjects, retrieveAllTasks };

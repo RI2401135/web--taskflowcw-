@@ -8,6 +8,7 @@
 </head>
 
 <body>
+<!-- Collect new account details and display field errors. -->
 <div class="container">
   <form id="signupForm" class="form-card" novalidate>
     <h2>Sign Up</h2>
@@ -32,12 +33,14 @@
 
     <button type="submit">Create Account</button>
 
+    <!-- Let existing users return to login or the welcome page. -->
     <p class="switch">Already have an account?
       <a href="login.html">Login</a>
     </p>
     <p class="switch"><a href="index.html">&larr; Back to TaskFlow</a></p>
   </form>
 </div>
+<!-- Load API settings before the sign-up form's JavaScript. -->
 <script src="config.js"></script>
 <script src="signup.js"></script>
 </body>

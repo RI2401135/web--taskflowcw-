@@ -8,6 +8,7 @@ const {
 } = require('../utils/validators');
 const signToken = require('../utils/signToken');
 
+// Keep the login cookie secure and unavailable to page scripts.
 const cookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
@@ -15,6 +16,7 @@ const cookieOptions = {
   maxAge: 60 * 60 * 1000,
 };
 
+// Validate a new account, save it, and sign the user in.
 const registerUser = async (req, res) => {
   const { username, email, password } = req.body || {};
   const cleanUsername = sanitizeInput(username);
@@ -43,6 +45,7 @@ const registerUser = async (req, res) => {
     return res.status(400).json({ message: passwordError });
   }
 
+  // Hash the password before saving the account and create its login cookie.
   try {
     const passwordHash = await bcrypt.hash(password, 12);
     const query = `
@@ -71,6 +74,7 @@ const registerUser = async (req, res) => {
   }
 };
 
+// Find an account, check its password, and create a login cookie.
 const loginUser = async (req, res) => {
   const { email, password } = req.body || {};
   const cleanEmail = sanitizeInput(email);
@@ -107,6 +111,7 @@ const loginUser = async (req, res) => {
   }
 };
 
+// Remove the login cookie so the browser is signed out.
 const logoutUser = (req, res) => {
   res.clearCookie('jwt', {
     httpOnly: cookieOptions.httpOnly,
@@ -116,4 +121,5 @@ const logoutUser = (req, res) => {
   return res.status(200).json({ message: 'Logged out successfully.' });
 };
 
+// Make the account handlers available to authRoutes.js.
 module.exports = { registerUser, loginUser, logoutUser };

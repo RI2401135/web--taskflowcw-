@@ -1,4 +1,5 @@
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  // Handle login here instead of letting the browser refresh the page.
   e.preventDefault();
 
   const email = document.getElementById("loginEmail").value.trim();
@@ -18,8 +19,10 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     valid = false;
   } else passErr.innerText = "";
 
+  // Stop before contacting the server if a field is invalid.
   if (!valid) return;
 
+  // Send the credentials and display the server's result.
   try {
     const res = await fetch(`${API}/auth/login`, {
       method: "POST",

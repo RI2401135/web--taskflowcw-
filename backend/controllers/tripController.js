@@ -1,5 +1,7 @@
 const { db } = require('../db');
 
+// Legacy trip handlers; these are not connected to the current app routes.
+// List trips from the old trips database table.
 const retrieveAllTrips = async (req, res) => {
     try {
         query = "SELECT * FROM TRIPS";
@@ -17,6 +19,7 @@ const retrieveAllTrips = async (req, res) => {
     }
 };
 
+// Add a trip in the old trips feature.
 const createTrip = async (req, res) => {
     const { destination, country, cost } = req.body;
 
@@ -41,6 +44,7 @@ const createTrip = async (req, res) => {
     }
 };
 
+// Find one old trip by its ID and remember it in a cookie.
 const retrieveTripById = async (req, res) => {
     const id = Number(req.params.id);
 
@@ -80,6 +84,7 @@ const retrieveTripById = async (req, res) => {
     }
 };
 
+// Read the last-viewed trip ID from a cookie and look it up.
 const getLastViewedTrip = async (req, res) => {
     const id = Number(req.cookies.lastViewedTrip);
 
@@ -110,6 +115,7 @@ const getLastViewedTrip = async (req, res) => {
     }
 };
 
+// Return trip reviews together with reviewer names.
 const getTripReviews = async (req, res) => {
   try {
     const query = `SELECT 
@@ -130,6 +136,7 @@ const getTripReviews = async (req, res) => {
   }
 };
 
+// Return trips with any available ratings, including trips without reviews.
 const allTripsWithRatings = async (req, res) => {
   try {
     const query = `SELECT t.DESTINATION, r.RATING FROM TRIPS AS t

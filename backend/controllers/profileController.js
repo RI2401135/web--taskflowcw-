@@ -1,6 +1,7 @@
 const { db } = require('../db');
 const { sanitizeInput, validateEmail } = require('../utils/validators');
 
+// Read the signed-in user's profile without returning their password hash.
 const getMyProfile = async (req, res) => {
   try {
     const [users] = await db.query(
@@ -18,6 +19,7 @@ const getMyProfile = async (req, res) => {
   }
 };
 
+// Check changed profile details and save them for the signed-in user.
 const updateMyProfile = async (req, res) => {
   const body = req.body || {};
   const username = typeof body.username === 'string' ? body.username.trim() : '';
@@ -58,4 +60,5 @@ const updateMyProfile = async (req, res) => {
   }
 };
 
+// Make the profile handlers available to profileRoutes.js.
 module.exports = { getMyProfile, updateMyProfile };

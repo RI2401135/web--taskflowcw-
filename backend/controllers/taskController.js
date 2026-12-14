@@ -1,5 +1,6 @@
 const { db } = require('../db');
 
+// Return the signed-in user's tasks together with their project names.
 const retrieveAllTasks = async (req, res) => {
   try {
     const query = `SELECT TASKS.ID, TASKS.PROJECT_ID, TASKS.TITLE, TASKS.DESCRIPTION,
@@ -16,6 +17,7 @@ const retrieveAllTasks = async (req, res) => {
   }
 };
 
+// Validate a new task and save it under one of the user's projects.
 const createTask = async (req, res) => {
   const body = req.body || {};
   const projectId = Number(body.projectId);
@@ -75,6 +77,7 @@ const createTask = async (req, res) => {
   }
 };
 
+// Validate changed task details, confirm ownership, and update the task.
 const updateTaskById = async (req, res) => {
   const body = req.body || {};
   const taskId = Number(req.params.id);
@@ -131,6 +134,7 @@ const updateTaskById = async (req, res) => {
   }
 };
 
+// Confirm ownership and remove the task and its focus selections.
 const deleteTaskById = async (req, res) => {
   const taskId = Number(req.params.id);
 
@@ -158,6 +162,7 @@ const deleteTaskById = async (req, res) => {
   }
 };
 
+// Make the task handlers available to taskRoutes.js.
 module.exports = {
   retrieveAllTasks,
   createTask,
